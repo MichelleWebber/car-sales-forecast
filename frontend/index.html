@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Car Sales Forecast</title>
+</head>
+<body>
+    <h1>Car Sales Forecast</h1>
+    <p>Enter the sales numbers for the previous six months.</p>
+
+    <form id="salesForm">
+        <div id="inputs"></div>
+        <button type="submit">Predict Next Month's Sales</button>
+    </form>
+
+    <h2 id="result"></h2>
+
+    <script>
+        const inputs = document.getElementById("inputs");
+
+        for (let i = 1; i <= 6; i++) {
+            inputs.innerHTML += `
+                <label>Month ${i} sales:</label>
+                <input type="number" id="month${i}" required min="0">
+                <br><br>
+            `;
+        }
+
+        document.getElementById("salesForm").addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const sales = [];
+
+            for (let i = 1; i <= 6; i++) {
+                sales.push(Number(document.getElementById("month" + i).value));
+            }
+
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ sales: sales })
+            });
+
+            const data = await response.json();
+
+            document.getElementById("result").innerText =
+                "Predicted sales for next month: " +
+                Math.round(data.prediction).toLocaleString();
+        });
+    </script>
+</body>
+</html>
